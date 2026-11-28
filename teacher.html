@@ -407,10 +407,10 @@ function resTree(list) {   // група → завдання → учні (ос
     const inner = Array.from(new Set(rs.map(r => r.assignmentId))).map(aid => {
       const l = rs.filter(r => r.assignmentId === aid).sort((a, b) => a.student.localeCompare(b.student));
       return fold('res|' + g + '|' + aid, 'sub', '📝 ' + esc(l[0].title) + ` <span class="mut">· середній ${avgOf(l)}%</span>`, l.length,
-        `<div style="padding:0 14px"><button class="btn alt sm" onclick="retryAll('${aid}',true)">Дозволити повтор усім</button> <button class="btn alt sm" onclick="retryAll('${aid}',false)">Скасувати всі дозволи</button></div>
+        `<div style="padding:0 14px"><button class="btn alt sm" onclick="retryAll('${aid}',true)">Дозволити повтор усім</button> <button class="btn alt sm" onclick="retryAll('${aid}',false)">Скасувати всі дозволи</button> <button class="btn red sm" onclick="delAsgRes('${aid}')">Видалити результати цього завдання</button></div>
         <div class="scroll" style="padding:6px 14px 10px"><table><tr><th>Учень</th><th>Спроб</th><th>Бали</th><th>%</th><th>Статус</th><th>Здано</th><th>Ще спроба</th></tr>${l.map(r => `<tr class="c" onclick="detail(${r._i})"><td>${esc(r.student)}</td><td>${T.att[aid + '|' + nstu(r)].length}</td><td>${r.score}/${r.max}</td><td>${r.percent}%</td><td><span class="tag ${/Очікує/.test(r.status) ? 'w' : ''}">${esc(r.status)}</span></td><td>${esc(r.time)}</td><td onclick="event.stopPropagation()"><input type="checkbox" ${r.retry ? 'checked' : ''} onchange="toggleRetry(${r._i},this.checked)" title="Дозволити учню ще одну спробу"></td></tr>`).join('')}</table></div>`);
     }).join('');
-    return fold('resg|' + g, '', '📁 ' + esc(g) + ` <span class="mut">· середній ${avgOf(rs)}%</span>`, rs.length, inner);
+    return fold('resg|' + g, '', '📁 ' + esc(g) + ` <span class="mut">· середній ${avgOf(rs)}%</span>`, rs.length, `<div style="padding:0 14px 8px"><button class="btn alt sm" onclick="csvGroup('${enc(g)}')">Експорт CSV групи</button> <button class="btn red sm" onclick="delGroupRes('${enc(g)}')">Видалити всі результати групи</button></div>` + inner);
   }).join('') || '<div class="mut">Результатів поки немає</div>';
 }
 function drawRes() {
@@ -497,12 +497,23 @@ const delAllRes = () => { const id = $('rs').value; if (!id) return toast('Сп�
   if (confirm('Видалити ВСІ результати цього завдання? Це не можна скасувати.')) run(async () => { await api('deleteSubmissions', { assignmentId: id }); await loadRes(); toast('Результати видалено'); }); };
 const gradeM = i => run(async () => { await api('gradeManual', { row: T.res[i].row, score: $('ms').value, comment: $('mc').value }); await loadRes(); toast('Оцінку збережено'); });
 
-function csv() {
+function downloadCsv(list, name) {
   const c = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
-  const lines = [['Дата', 'Група', 'Учень', 'Завдання', 'Бали', 'Максимум', 'Відсоток', 'Статус', 'Коментар', 'Спроба']].concat(T.res.map(r => [r.time, r.group, r.student, r.title, r.score, r.max, r.percent, r.status, r.comment, r.attempt || 1]));
+  const lines = [['Дата', 'Група', 'Учень', 'Завдання', 'Бали', 'Максимум', 'Відсоток', 'Статус', 'Коментар', 'Спроба']].concat(list.map(r => [r.time, r.group, r.student, r.title, r.score, r.max, r.percent, r.status, r.comment, r.attempt || 1]));
   const blob = new Blob(['\ufeff' + lines.map(l => l.map(c).join(',')).join('\n')], { type: 'text/csv;charset=utf-8' });
-  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'english-hero-results.csv'; a.click();
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click();
 }
+function csv() { downloadCsv(T.res, 'english-hero-results.csv'); }
+const csvGroup = ge => run(async () => { const g = dec(ge), all = await api('results', { assignmentId: '' }); downloadCsv(all.filter(r => r.group === g), 'english-hero-' + g.replace(/[^\wа-яіїєґ-]+/gi, '_') + '.csv'); });
+/* масове видалення результатів: усієї групи або одного завдання (з підтвердженням) */
+const delGroupRes = ge => {
+  const g = dec(ge);
+  const word = prompt('Видалити ВСІ результати групи «' + g + '» (усі завдання, усі спроби)? Це не можна скасувати.\nРадимо спершу зробити «Експорт CSV групи».\n\nЩоб підтвердити, введіть назву групи:');
+  if (word === null) return;
+  if (word.trim().toLowerCase() !== g.toLowerCase()) return toast('Назва не збігається — нічого не видалено', 1);
+  run(async () => { const n = await api('deleteGroupSubmissions', { group: g }); await loadRes(); toast('Видалено спроб: ' + n); });
+};
+const delAsgRes = aid => confirm('Видалити всі результати цього завдання в групі? Це не можна скасувати. Учні зможуть виконати його знову.') && run(async () => { const n = await api('deleteSubmissions', { assignmentId: aid }); await loadRes(); toast('Видалено спроб: ' + n); });
 
 T.token ? start() : loginView('');
 </script>
