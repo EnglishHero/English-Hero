@@ -56,6 +56,15 @@ img.pic{max-width:100%;border-radius:10px;margin:10px 0}
 .dgap.filled{background:#fff;border:1.5px solid var(--g);font-weight:700;color:var(--tx);font-size:inherit}.dgap.over{background:#cfe6d6}
 .vbox{display:flex;flex-wrap:wrap;gap:8px;align-items:center;border:2px solid var(--g);border-radius:12px;padding:10px 14px;margin:10px 0;background:#fff}
 .vchip{padding:6px 14px;border:1.5px solid var(--g);border-radius:20px;background:var(--gl);color:var(--g);font:inherit;font-weight:700;cursor:pointer}.vchip:hover{background:#d4e9da}
+.rl-sub{color:var(--mut);margin:-4px 0 14px}.rl p{margin:4px 0 8px}
+.rl-r{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--line)}.rl-r:first-of-type{border-top:0}
+.mk{flex:none;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff;font-size:15px;margin-top:2px}
+.mk.p{background:#1a7f43}.mk.n{background:#c0261b}.mk.q{background:#2563eb}
+.rl-en{font-size:17px}.rl-uk{color:var(--mut);font-size:14px}
+.rl-a{margin-top:8px;display:flex;gap:8px;flex-wrap:wrap}.rl-n{margin-top:10px;background:#fff8e1;border-left:4px solid #e0b100;border-radius:8px;padding:8px 12px}
+table.rl-tb{width:100%;border-collapse:collapse}.rl-tb th{background:var(--gl);color:var(--g);text-align:left}.rl-tb th,.rl-tb td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.rl-sum{background:var(--gl)}.rl-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}.rl-col{border:2px solid var(--g);border-radius:12px;padding:12px;background:#fff}.rl-ch{font-weight:800;color:var(--g);font-size:18px;margin-bottom:4px}
+.rl-spk{border:0;background:none;cursor:pointer;font-size:16px;padding:0 4px}
 select.gapsel{display:inline-block;width:auto;min-width:110px;padding:4px 8px;margin:0 3px;border:1.5px solid var(--g);border-radius:8px;background:#eef6f0;font:inherit}
 .bar{position:sticky;bottom:0;background:linear-gradient(0deg,var(--bg) 70%,transparent);padding:14px 0 10px}
 .prog{height:8px;background:#dbe5de;border-radius:8px;overflow:hidden;margin:6px 0 12px}.prog i{display:block;height:100%;width:0;background:var(--g2);transition:.2s}
@@ -114,7 +123,7 @@ const LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAUAAAAFACAMAAAD6TlWY
 const $ = id => document.getElementById(id);
 $('hl').src = LOGO; $('fav').href = LOGO;
 
-const S = { name: '', group: '', list: [], decks: [], task: null, ans: {}, ord: {}, total: 0, filter: 'all', nav: 0, pick: null };
+const S = { name: '', group: '', list: [], decks: [], task: null, ans: {}, ord: {}, total: 0, filter: 'all', nav: 0, pick: null , rules: [], rule: null };
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* <b>, <i>, <u> дозволені, усе інше екранується */
 function rich(s) {
@@ -137,7 +146,7 @@ function setNav() {
   const n = $('sn'); if (!S.name) { n.className = 'subnav'; n.innerHTML = ''; return; }
   n.className = 'subnav on';
   const b = (f, l) => { const k = newCount(f); return `<button class="${S.filter === f ? 'act' : ''}" onclick="goFilter('${f}')">${l}${k ? `<span class="nb">${k}</span>` : ''}</button>`; };
-  n.innerHTML = b('all', '📚 My units') + b('hw', '📝 Homework') + b('deck', '🃏 Flashcards') + '<span class="sp"></span><button onclick="logout()">Log out</button>';
+  n.innerHTML = b('all', '📚 My units') + b('hw', '📝 Homework') + b('deck', '🃏 Flashcards') + b('rule', '📖 Rules') + '<span class="sp"></span><button onclick="logout()">Log out</button>';
 }
 function goFilter(f) { S.filter = f; showList(); }
 const store = {
@@ -154,7 +163,8 @@ function markSeen(keys) { const x = seenSet(); keys.forEach(k => x.add(k)); stor
 function isRecent(d) { if (!d) return false; const t = Date.parse(d); return !isNaN(t) && (Date.now() - t) / 864e5 <= NEW_DAYS; }
 const newHw = a => !a.done && isRecent(a.created) && !seenSet().has('hw:' + a.id);
 const newBlocks = d => (d.blockList || []).filter(b => isRecent(b.date) && !seenSet().has('dk:' + d.id + ':' + b.n));
-const newCount = f => (f !== 'deck' ? S.list.filter(newHw).length : 0) + (f !== 'hw' ? S.decks.filter(d => newBlocks(d).length).length : 0);
+const newRule = r => isRecent(r.created) && !seenSet().has('rl:' + r.id);
+const newCount = f => (f === 'all' || f === 'hw' ? S.list.filter(newHw).length : 0) + (f === 'all' || f === 'deck' ? S.decks.filter(d => newBlocks(d).length).length : 0) + (f === 'all' || f === 'rule' ? (S.rules || []).filter(newRule).length : 0);
 
 /* повідомлення сервера (українською) -> англійською для учня */
 const MSG = [
@@ -212,7 +222,7 @@ async function doLogin() {
   $('e').textContent = ''; $('go').disabled = true;
   try {
     const d = await api('login', { name: $('n').value, group: $('g').value });
-    S.name = d.name; S.group = d.group; S.list = d.assignments; S.decks = d.decks || []; S.fetched = Date.now();
+    S.name = d.name; S.group = d.group; S.list = d.assignments; S.decks = d.decks || []; S.rules = d.rules || []; S.fetched = Date.now();
     store.set('eh_student', { name: S.name, group: S.group });
     showList(true);
   } catch (e) { $('e').textContent = e.message; $('go').disabled = false; }
@@ -225,26 +235,55 @@ async function showList(skip) {
   renderList(); const token = S.nav;
   if (skip || Date.now() - (S.fetched || 0) < 60000) return;   // свіжі дані вже є — зайвий запит не потрібен
   const d = await api('login', { name: S.name, group: S.group }).catch(e => null);
-  if (d) { S.list = d.assignments; S.decks = d.decks || []; S.fetched = Date.now(); if (S.nav === token) renderList(); }
+  if (d) { S.list = d.assignments; S.decks = d.decks || []; S.rules = d.rules || []; S.fetched = Date.now(); if (S.nav === token) renderList(); }
 }
 function hwRow(a) {
   const nw = newHw(a);
   return `<div class="item ${nw ? 'isnew' : ''}"><div style="display:flex;align-items:flex-start"><span class="ic">📝</span><div><h3>${nw ? '<span class="tag new">NEW</span> ' : ''}${esc(a.title)}</h3><div class="mut">${a.parts && a.parts.length ? esc(a.parts.join(' · ')) + '<br>' : ''}${a.deadline ? 'Deadline: ' + esc(a.deadline) : 'No deadline'}</div></div></div>
     <div>${a.done ? `<span class="tag ${a.pending ? 'warn' : ''}">${a.pending ? 'Pending teacher check' : a.percent + '%'}</span> ${a.retry ? '<span class="tag new">Retry allowed</span> ' : ''}<button class="btn alt" onclick="openResult('${a.id}')">Result</button>${a.retry ? ` <button class="btn" onclick="openTask('${a.id}')">New attempt</button>` : ''}` : `<button class="btn" onclick="openTask('${a.id}')">Start</button>`}</div></div>`;
 }
+
+/* ---- граматичні правила: блоки section / table / summary ---- */
+function ruleBlocks(blocks, hide, speak) {
+  const plain = s => String(s || '').replace(/<[^>]*>/g, '');
+  const spk = t => speak ? `<button class="rl-spk" onclick="sayText(this)" data-t="${esc(plain(t))}" title="Listen">🔊</button>` : '';
+  return (blocks || []).map(b => {
+    if (b.type === 'table') return `<div class="card rl"><h3>${rich(b.title)}</h3>${b.text ? `<p>${rich(b.text)}</p>` : ''}<div class="scroll"><table class="rl-tb"><tr>${(b.headers || []).map(h => `<th>${rich(h)}</th>`).join('')}</tr>${(b.rows || []).map(r => `<tr>${r.map(c => `<td>${rich(c)}</td>`).join('')}</tr>`).join('')}</table></div></div>`;
+    if (b.type === 'summary') return `<div class="card rl rl-sum"><h3>⭐ ${rich(b.title)}</h3><div class="rl-cols">${(b.columns || []).map(c => `<div class="rl-col"><div class="rl-ch">${rich(c.title)}</div><div>${rich(c.text)}</div>${(c.examples || []).map(e => `<div class="rl-en" style="margin-top:6px">${rich(e)}${spk(e)}</div>`).join('')}</div>`).join('')}</div></div>`;
+    return `<div class="card rl"><h3>${rich(b.title)}</h3>${b.text ? `<p>${rich(b.text)}</p>` : ''}${(b.examples || []).map(e => { const m = String(e.mark || '').trim(), cls = m === '+' ? 'p' : m === '?' ? 'q' : m ? 'n' : ''; return `<div class="rl-r">${cls ? `<span class="mk ${cls}">${m === '-' ? '–' : esc(m)}</span>` : ''}<div><div class="rl-en">${rich(e.en)}${spk(e.en)}</div>${e.uk && !hide ? `<div class="rl-uk">${rich(e.uk)}</div>` : ''}</div></div>`; }).join('')}${(b.answers || []).length ? `<div class="rl-a">${b.answers.map(a => `<span class="tag">${rich(a)}</span>`).join('')}</div>` : ''}${b.note ? `<div class="rl-n">💡 ${rich(b.note)}</div>` : ''}</div>`;
+  }).join('');
+}
+
+function ruleRow(r) {
+  const nw = newRule(r);
+  return `<div class="item ${nw ? 'isnew' : ''}"><div style="display:flex;align-items:flex-start"><span class="ic">📖</span><div><h3>${nw ? '<span class="tag new">NEW</span> ' : ''}${esc(r.title)}</h3><div class="mut">Grammar rule</div></div></div><button class="btn" onclick="openRule('${r.id}')">Read</button></div>`;
+}
+async function openRule(id) {
+  app('<div class="card mut">Loading…</div>');
+  try { S.rule = await api('rule', { name: S.name, group: S.group, ruleId: id }); markSeen(['rl:' + id]); renderRule(); push('rule'); }
+  catch (e) { app(`<div class="card err">${esc(e.message)}</div><button class="btn alt" onclick="showList()">Back</button>`); }
+}
+function renderRule(keep) {
+  const r = S.rule, hide = !!store.get('eh_hideuk');
+  const h = `<a class="backl" onclick="back()">← Back to my units</a><h2>${esc(r.title)}</h2>${r.subtitle ? `<p class="rl-sub">${rich(r.subtitle)}</p>` : ''}<p><button class="btn alt" onclick="toggleUk()">${hide ? 'Show translations' : 'Hide translations'}</button></p>${ruleBlocks(r.blocks, hide, CAN_SPEAK)}<p><button class="btn alt" onclick="back()">Back to my units</button></p>`;
+  if (keep) $('app').innerHTML = h; else app(h);
+}
+function toggleUk() { store.set('eh_hideuk', !store.get('eh_hideuk')); renderRule(true); }
+const sayText = btn => say(btn.dataset.t);
 function deckRow(d) {
   const nb = newBlocks(d);
   return `<div class="item ${nb.length ? 'isnew' : ''}"><div style="display:flex;align-items:flex-start"><span class="ic">🃏</span><div><h3>${nb.length ? '<span class="tag new">NEW</span> ' : ''}${esc(d.title)}</h3><div class="mut">${d.count} words${d.blocks > 1 ? ' · ' + d.blocks + ' blocks' : ''}${nb.length ? ' · <b>new: ' + esc(nb.map(x => x.title).join(', ')) + '</b>' : ''}</div></div></div><button class="btn" onclick="openDeck('${d.id}')">Study</button></div>`;
 }
 function renderList() {
   const f = S.filter || 'all', items = [];
-  if (f !== 'deck') S.list.forEach(a => items.push({ k: 'hw', u: a.unit || '', a }));
-  if (f !== 'hw') S.decks.forEach(d => items.push({ k: 'deck', u: d.unit || '', d }));
+  if (f === 'all' || f === 'hw') S.list.forEach(a => items.push({ k: 'hw', u: a.unit || '', a }));
+  if (f === 'all' || f === 'deck') S.decks.forEach(d => items.push({ k: 'deck', u: d.unit || '', d }));
+  if (f === 'all' || f === 'rule') (S.rules || []).forEach(r => items.push({ k: 'rule', u: r.unit || '', r }));
   const units = Array.from(new Set(items.map(x => x.u))).sort((a, b) => !a ? 1 : !b ? -1 : a.localeCompare(b, undefined, { numeric: true }));
   const last = units.filter(u => u).slice(-1)[0];
-  app(`<h2>${{ all: 'My units', hw: 'My homework', deck: 'My flashcards' }[f]}</h2>` + (units.length ? units.map(u => {
-    const its = items.filter(x => x.u === u), nn = its.filter(x => x.k === 'hw' ? newHw(x.a) : newBlocks(x.d).length > 0).length, open = units.length <= 2 || u === last || nn > 0 || its.some(x => x.k === 'hw' && !x.a.done);
-    return `<details class="unit"><summary><span>${esc(u || 'Other')}</span>${nn ? `<span class="tag new">${nn} new</span>` : ''}<span class="tag">${its.length}</span></summary>${its.map(x => x.k === 'hw' ? hwRow(x.a) : deckRow(x.d)).join('')}</details>`;
+  app(`<h2>${{ all: 'My units', hw: 'My homework', deck: 'My flashcards', rule: 'Grammar rules' }[f]}</h2>` + (units.length ? units.map(u => {
+    const its = items.filter(x => x.u === u), nn = its.filter(x => x.k === 'hw' ? newHw(x.a) : x.k === 'rule' ? newRule(x.r) : newBlocks(x.d).length > 0).length, open = units.length <= 2 || u === last || nn > 0 || its.some(x => x.k === 'hw' && !x.a.done);
+    return `<details class="unit"><summary><span>${esc(u || 'Other')}</span>${nn ? `<span class="tag new">${nn} new</span>` : ''}<span class="tag">${its.length}</span></summary>${its.map(x => x.k === 'hw' ? hwRow(x.a) : x.k === 'rule' ? ruleRow(x.r) : deckRow(x.d)).join('')}</details>`;
   }).join('') : '<div class="card mut">Nothing here yet. Your teacher will add new material soon.</div>'));
 }
 function logout() { S.name = ''; S.group = ''; S.list = []; S.decks = []; store.del('eh_student'); hrep('list'); goHome(); }
@@ -621,7 +660,7 @@ const saved0 = store.get('eh_student');
 if (saved0 && saved0.name && saved0.group) {   // автоматичний вхід на цьому пристрої
   app('<div class="card mut">Loading…</div>');
   api('login', { name: saved0.name, group: saved0.group })
-    .then(d => { S.name = d.name; S.group = d.group; S.list = d.assignments; S.decks = d.decks || []; S.fetched = Date.now(); showList(true); })
+    .then(d => { S.name = d.name; S.group = d.group; S.list = d.assignments; S.decks = d.decks || []; S.rules = d.rules || []; S.fetched = Date.now(); showList(true); })
     .catch(() => goHome());
 } else goHome();
 </script>

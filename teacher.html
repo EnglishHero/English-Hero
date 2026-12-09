@@ -36,6 +36,15 @@ input[type=checkbox]{width:auto;margin-right:8px}.opt2{display:block;padding:9px
 .rv .ro.ok{background:#e1f4e7;border-color:#8fd0a8;color:#14703a;font-weight:700}.rv .ro.bad{background:#fde1de;border-color:#e5857d;color:#c0261b;font-weight:700}
 .rv .ro.fix{background:#fff;border:2px solid #14703a;color:#14703a;font-weight:700}.rv .ro.man{background:#fff3d6;border-color:#ecd08a}
 .rv .vbox{display:flex;flex-wrap:wrap;gap:8px;align-items:center;border:2px solid var(--g);border-radius:12px;padding:8px 12px;margin:8px 0;background:#fff}
+.rl-sub{color:var(--mut);margin:-4px 0 14px}.rl p{margin:4px 0 8px}
+.rl-r{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--line)}.rl-r:first-of-type{border-top:0}
+.mk{flex:none;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff;font-size:15px;margin-top:2px}
+.mk.p{background:#1a7f43}.mk.n{background:#c0261b}.mk.q{background:#2563eb}
+.rl-en{font-size:17px}.rl-uk{color:var(--mut);font-size:14px}
+.rl-a{margin-top:8px;display:flex;gap:8px;flex-wrap:wrap}.rl-n{margin-top:10px;background:#fff8e1;border-left:4px solid #e0b100;border-radius:8px;padding:8px 12px}
+table.rl-tb{width:100%;border-collapse:collapse}.rl-tb th{background:#eaf4ed;color:var(--g);text-align:left}.rl-tb th,.rl-tb td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.rl-sum{background:#eaf4ed}.rl-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}.rl-col{border:2px solid var(--g);border-radius:12px;padding:12px;background:#fff}.rl-ch{font-weight:800;color:var(--g);font-size:18px;margin-bottom:4px}
+.rl-spk{border:0;background:none;cursor:pointer;font-size:16px;padding:0 4px}
 .tb{display:block;margin:2px 0 6px}.tb .btn{margin-right:4px;min-width:38px}
 label.f{display:block;font-weight:600;margin:10px 0 4px;font-size:14px}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row>*{flex:1 1 180px}.row>.btn{flex:0 0 auto}
@@ -107,9 +116,9 @@ async function load() {
 }
 function show(tab) {
   T.tab = tab;
-  const tabs = { groups: 'Групи й учні', hw: 'Завдання', asg: 'Призначити', deck: 'Флешкартки', res: 'Результати' };
+  const tabs = { groups: 'Групи й учні', hw: 'Завдання', asg: 'Призначити', deck: 'Флешкартки', rules: 'Правила', res: 'Результати' };
   app(`<nav>${Object.keys(tabs).map(k => `<button class="${k === tab ? 'on' : ''}" onclick="show('${k}')">${tabs[k]}</button>`).join('')}</nav><div id="msg"></div><div id="tab"></div>`);
-  ({ groups: viewGroups, hw: viewHw, asg: viewAsg, deck: viewDecks, res: viewRes })[tab]();
+  ({ groups: viewGroups, hw: viewHw, asg: viewAsg, deck: viewDecks, rules: viewRules, res: viewRes })[tab]();
 }
 const refresh = async () => { await load(); show(T.tab); };
 
@@ -193,7 +202,7 @@ function newUnitDeck(g) { const u = prompt('Назва нового юніта (
 
 /* переміщення завдань і наборів між папками */
 function moveItem(kind, id) {
-  const it = (kind === 'hw' ? T.hws : T.decks).find(x => x.id === id); if (!it) return;
+  const it = (kind === 'hw' ? T.hws : kind === 'rule' ? T.rules : T.decks).find(x => x.id === id); if (!it) return;
   T.mv = { kind, id, title: it.title, group: it.group || '', unit: it.unit || '' }; drawMove();
 }
 function drawMove() {
@@ -204,8 +213,8 @@ function drawMove() {
   $('mv').scrollIntoView({ behavior: 'smooth' });
 }
 const doMove = () => run(async () => {
-  const m = T.mv; await api(m.kind === 'hw' ? 'moveHomework' : 'moveDeck', { id: m.id, group: m.group, unit: m.unit });
-  if (m.kind === 'hw') { T.open['hwg|' + m.group] = true; T.open['hw|' + m.group + '|' + m.unit] = true; } else T.open['dkg|' + m.group] = true;
+  const m = T.mv; await api(m.kind === 'hw' ? 'moveHomework' : m.kind === 'rule' ? 'moveRule' : 'moveDeck', { id: m.id, group: m.group, unit: m.unit });
+  if (m.kind === 'hw') { T.open['hwg|' + m.group] = true; T.open['hw|' + m.group + '|' + m.unit] = true; } else if (m.kind === 'rule') { T.open['rlg|' + m.group] = true; T.open['rl|' + m.group + '|' + m.unit] = true; } else T.open['dkg|' + m.group] = true;
   T.mv = null; await refresh(); toast('Переміщено');
 });
 
@@ -381,6 +390,72 @@ const saveDk = () => run(async () => {
 });
 const delDeck = id => confirm('Видалити набір разом з доступом груп?') && run(async () => { await api('deleteDeck', { id }); await refresh(); });
 const delDa = id => run(async () => { await api('deleteDeckAssign', { id }); await refresh(); toast('Закрито'); });
+
+
+/* ---- граматичні правила: блоки section / table / summary ---- */
+function ruleBlocks(blocks, hide, speak) {
+  const plain = s => String(s || '').replace(/<[^>]*>/g, '');
+  const spk = t => speak ? `<button class="rl-spk" onclick="sayText(this)" data-t="${esc(plain(t))}" title="Listen">🔊</button>` : '';
+  return (blocks || []).map(b => {
+    if (b.type === 'table') return `<div class="card rl"><h3>${rich(b.title)}</h3>${b.text ? `<p>${rich(b.text)}</p>` : ''}<div class="scroll"><table class="rl-tb"><tr>${(b.headers || []).map(h => `<th>${rich(h)}</th>`).join('')}</tr>${(b.rows || []).map(r => `<tr>${r.map(c => `<td>${rich(c)}</td>`).join('')}</tr>`).join('')}</table></div></div>`;
+    if (b.type === 'summary') return `<div class="card rl rl-sum"><h3>⭐ ${rich(b.title)}</h3><div class="rl-cols">${(b.columns || []).map(c => `<div class="rl-col"><div class="rl-ch">${rich(c.title)}</div><div>${rich(c.text)}</div>${(c.examples || []).map(e => `<div class="rl-en" style="margin-top:6px">${rich(e)}${spk(e)}</div>`).join('')}</div>`).join('')}</div></div>`;
+    return `<div class="card rl"><h3>${rich(b.title)}</h3>${b.text ? `<p>${rich(b.text)}</p>` : ''}${(b.examples || []).map(e => { const m = String(e.mark || '').trim(), cls = m === '+' ? 'p' : m === '?' ? 'q' : m ? 'n' : ''; return `<div class="rl-r">${cls ? `<span class="mk ${cls}">${m === '-' ? '–' : esc(m)}</span>` : ''}<div><div class="rl-en">${rich(e.en)}${spk(e.en)}</div>${e.uk && !hide ? `<div class="rl-uk">${rich(e.uk)}</div>` : ''}</div></div>`; }).join('')}${(b.answers || []).length ? `<div class="rl-a">${b.answers.map(a => `<span class="tag">${rich(a)}</span>`).join('')}</div>` : ''}${b.note ? `<div class="rl-n">💡 ${rich(b.note)}</div>` : ''}</div>`;
+  }).join('');
+}
+
+/* ---------- Правила (граматика): група → юніт → правила, редактор із попереднім переглядом ---------- */
+const ruleRowT = r => `<div class="row" style="padding:6px 14px;border-top:1px solid var(--line)"><div>${esc(r.title)} ${r.published ? '' : '<span class="tag w">чернетка</span>'}</div><label style="flex:0 0 auto;font-size:14px"><input type="checkbox" ${r.published ? 'checked' : ''} onchange="pubRule('${r.id}',this.checked)"> опубліковано</label><button class="btn alt sm" onclick="editRule('${r.id}')">Редагувати</button><button class="btn alt sm" onclick="moveItem('rule','${r.id}')">Перемістити</button><button class="btn red sm" onclick="delRule('${r.id}')">Видалити</button></div>`;
+function ruleTree() {
+  return groupBuckets(T.rules).map(({ g, its }) => {
+    const us = Array.from(new Set(its.map(r => r.unit || ''))).sort(unitSort);
+    const inner = us.map(u => { const l = its.filter(r => (r.unit || '') === u);
+      return fold('rl|' + g + '|' + u, 'sub', '📂 ' + esc(u || 'Без юніта'), l.length, l.map(ruleRowT).join('') + `<p style="padding:0 14px"><button class="btn alt sm" onclick="newRuleIn('${enc(g)}','${enc(u)}')">+ Додати правило в цей юніт</button></p>`); }).join('') || '<div class="mut" style="padding:0 14px 8px">Поки немає правил</div>';
+    return fold('rlg|' + g, '', '📁 ' + esc(g || 'Без групи'), its.length, inner);
+  }).join('') || '<div class="mut">Спочатку створіть групу на вкладці «Групи й учні»</div>';
+}
+async function viewRules() {
+  $('tab').innerHTML = '<div class="card mut">Завантаження…</div>';
+  try { T.rules = await api('rules'); } catch (e) { return toast(e.message, 1); }
+  if (!$('tab')) return;
+  $('tab').innerHTML = `<div class="card"><h2>Граматичні правила</h2><div class="mut">Папки: група → юніт → правила. Учні групи бачать лише <b>опубліковані</b> правила на вкладці «Rules».</div>${ruleTree()}
+    <p><button class="btn" onclick="T.R=blankRule('','');drawRuleEd()">+ Нове правило</button></p></div><div id="mv"></div><div id="red"></div>`;
+  if (T.R) drawRuleEd();
+}
+const blankRule = (g, u) => ({ title: '', unit: u || '', group: g || '', published: true, json: '' });
+const newRuleIn = (g, u) => { T.R = blankRule(dec(g), dec(u)); drawRuleEd(); if ($('red')) $('red').scrollIntoView({ behavior: 'smooth' }); };
+function drawRuleEd() {
+  const R = T.R; if (!R || !$('red')) return;
+  const us = Array.from(new Set(units().concat((T.rules || []).map(r => r.unit)).filter(Boolean)));
+  $('red').innerHTML = `<div class="card"><h2>${R.id ? 'Редагувати правило' : 'Нове правило'}</h2>
+    <div class="row"><div><label class="f">Група (папка)</label>${groupSel('T.R', R.group)}</div><div><label class="f">Юніт</label><input list="ul3" value="${esc(R.unit)}" oninput="T.R.unit=this.value"><datalist id="ul3">${us.map(u => `<option value="${esc(u)}">`).join('')}</datalist></div></div>
+    <label class="f">Назва правила</label><input value="${esc(R.title)}" oninput="T.R.title=this.value">
+    <label class="f">Вміст правила (JSON) <span class="mut">— вставте код від Claude або завантажте файл; порожні назва й юніт підставляться з нього</span></label>
+    <textarea id="rjs" style="min-height:240px" oninput="T.R.json=this.value">${esc(R.json)}</textarea>
+    <p><button class="btn alt" onclick="previewRule()">Попередній перегляд</button> <label class="btn alt" style="cursor:pointer">Завантажити з файлу (.json)<input type="file" accept=".json,.txt,application/json" style="display:none" onchange="ruleFile(this)"></label></p>
+    <label style="display:block;margin:6px 0"><input type="checkbox" ${R.published ? 'checked' : ''} onchange="T.R.published=this.checked"> Опубліковано (видно учням групи)</label>
+    <p><button class="btn" onclick="saveRuleT()">Зберегти правило</button></p><div id="rpv"></div></div>`;
+}
+function readRuleJson() {
+  const R = T.R, j = parseLoose(R.json);
+  if (!j || !Array.isArray(j.blocks) || !j.blocks.length) throw new Error('У JSON має бути список blocks');
+  if (j.title && !String(R.title || '').trim()) R.title = String(j.title);
+  if (j.unit && !String(R.unit || '').trim()) R.unit = String(j.unit);
+  return j;
+}
+const previewRule = () => run(async () => {
+  const j = readRuleJson(); drawRuleEd();
+  $('rpv').innerHTML = `<h3 style="margin-top:14px">Попередній перегляд — так бачить учень</h3><h2>${esc(T.R.title || '')}</h2>${j.subtitle ? `<p class="rl-sub">${rich(j.subtitle)}</p>` : ''}${ruleBlocks(j.blocks, false, false)}`;
+});
+function ruleFile(inp) { const f = inp.files && inp.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { T.R.json = String(r.result); previewRule(); }; r.readAsText(f, 'utf-8'); }
+const saveRuleT = () => run(async () => {
+  const R = T.R, j = readRuleJson(); if (!String(R.title || '').trim()) throw new Error('Введіть назву правила');
+  await api('saveRule', { rule: { id: R.id, title: R.title.trim(), unit: R.unit || '', group: R.group || '', published: R.published !== false, content: { subtitle: j.subtitle || '', blocks: j.blocks } } });
+  T.open['rlg|' + (R.group || '')] = true; T.open['rl|' + (R.group || '') + '|' + (R.unit || '')] = true; T.R = null; await refresh(); toast('Правило збережено');
+});
+const editRule = id => run(async () => { const r = await api('getRule', { id });
+  T.R = { id: r.id, title: r.title, unit: r.unit, group: r.group, published: r.published, json: JSON.stringify({ subtitle: r.subtitle, blocks: r.blocks }, null, 2) }; drawRuleEd(); if ($('red')) $('red').scrollIntoView({ behavior: 'smooth' }); });
+const pubRule = (id, on) => run(async () => { await api('publishRule', { id, on }); await refresh(); toast(on ? 'Опубліковано' : 'Сховано від учнів'); });
+const delRule = id => confirm('Видалити це правило?') && run(async () => { await api('deleteRule', { id }); await refresh(); toast('Видалено'); });
 
 /* ---------- Результати: за групами, у вигляді, який бачить учень ---------- */
 const grpOrder = (a, b) => ((T.groups.map(g => g.name).indexOf(a) + 1) || 999) - ((T.groups.map(g => g.name).indexOf(b) + 1) || 999);
