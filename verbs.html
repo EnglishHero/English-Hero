@@ -29,7 +29,7 @@ h1{font-size:1.6em;margin:.1em 0}h2{margin:.4em 0}.mut{color:var(--mut);margin:.
 .opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}.opt{font:inherit;font-size:1.15em;font-weight:700;padding:14px 8px;border-radius:16px;border:2px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}.opt:disabled{cursor:default}
 .ok{background:var(--okbg)!important;border-color:var(--ok)!important;color:var(--ok)}.bad{background:var(--badbg)!important;border-color:var(--bad)!important;color:var(--bad);animation:shake .4s}@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 .fb{padding:12px;border-radius:14px;margin:10px 0;font-weight:600;color:var(--ink)}
-.mrows{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px}.mrow{display:flex;align-items:center;gap:8px;font-size:1.1em}.mrow b{min-width:5.5em}.dz{flex:1;min-height:44px;border:2px dashed var(--acc);border-radius:12px;padding:8px;text-align:center;font-weight:700}
+.mrows{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px}.mrow{display:flex;align-items:center;gap:8px;font-size:1.1em}.mrow b{min-width:6em;max-width:45%}.mrow.hov .dz{background:var(--lime)}.chip{touch-action:none}.chip.ghost{position:fixed;z-index:99;pointer-events:none;box-shadow:0 6px 16px #0004;transform:scale(1.1)}.dz{flex:1;min-height:44px;border:2px dashed var(--acc);border-radius:12px;padding:8px;text-align:center;font-weight:700}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0;min-height:44px}.chip{background:var(--acc2);color:#fff;border:0;font:inherit;border-radius:12px;padding:9px 14px;font-weight:700;cursor:grab;user-select:none}.chip.sel{outline:4px solid #ffb347}
 .mem{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.mc{aspect-ratio:1.2;font:inherit;font-weight:700;font-size:1.1em;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}.mc.o{background:var(--lime);color:#12382a}.mc.d{opacity:.55}.mc small{display:block;font-size:.65em}
 .lts,.slots{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:10px 0}.lt{font:inherit;font-size:1.3em;font-weight:700;width:46px;height:46px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}.lt:disabled{opacity:.3}.word{font-size:1.8em;font-weight:700;text-align:center;letter-spacing:3px;min-height:2em;border-bottom:3px solid var(--line)}
@@ -106,99 +106,100 @@ win;wɪn;won;wʌn;=;=;перемагати
 write;raɪt;wrote;rəʊt;written;ˈrɪtən;писати`;
 const V=RAW.split("\n").map(l=>{const a=l.split(";");if(a[4]=="="){a[4]=a[2];a[5]=a[3]}const f=[a[0],a[2],a[4]];return{i:a[0],f,vs:f.map(x=>x.split(" / ")),ipa:[a[1],a[3],a[5]],ua:a[6]}});
 const SEN={};`be|P|I ___ (be) very tired yesterday.|was
-become|X|He has ___ (become) a famous singer.
+become|P|He ___ (become) a famous singer last year.
 break|P|Tom ___ (break) the window last week.
 bring|P|She ___ (bring) her book to class yesterday.
-build|X|We have ___ (build) a big snowman.
+build|P|We ___ (build) a big snowman yesterday.
 buy|P|She ___ (buy) a new dress last week.
 catch|P|The cat ___ (catch) a mouse last night.
-choose|X|Have you ___ (choose) your costume?
+choose|P|She ___ (choose) a red costume yesterday.
 come|P|My friends ___ (come) to my party on Saturday.
 cost|P|The ticket ___ (cost) ten euros yesterday.
 cut|P|I ___ (cut) my finger yesterday.
-do|X|Have you ___ (do) your homework?
+do|P|I ___ (do) my homework yesterday.
 draw|P|He ___ (draw) a funny picture yesterday.
 dream|P|I ___ (dream) about snow last night.
 drink|P|She ___ (drink) hot tea this morning.
-drive|X|My dad has ___ (drive) to Kyiv.
+drive|P|My dad ___ (drive) to Kyiv last week.
 eat|P|We ___ (eat) pizza yesterday.
-fall|P|The snow ___ (fall) all night.
+fall|P|The snow ___ (fall) all night yesterday.
 feed|P|I ___ (feed) the dog this morning.
 feel|P|She ___ (feel) cold yesterday.
 find|P|I ___ (find) my keys an hour ago.
-fly|X|I have never ___ (fly) in a plane.
+fly|P|We ___ (fly) to Poland last summer.
 forget|P|He ___ (forget) his homework yesterday.
 get|P|I ___ (get) a present last Christmas.
-give|X|She has ___ (give) me a gift.
+give|P|She ___ (give) me a gift yesterday.
 go|P|Yesterday I ___ (go) to school.
-grow|X|The tree has ___ (grow) very tall.
+grow|P|The tree ___ (grow) very tall last year.
 hang|P|Mum ___ (hang) a star on the tree yesterday.
 have|P|We ___ (have) a great time yesterday.
 hear|P|I ___ (hear) a strange noise last night.
-keep|X|I have ___ (keep) this toy for years.
+keep|P|She ___ (keep) the secret yesterday.
 know|P|I ___ (know) the answer yesterday.
 learn|P|We ___ (learn) ten new words last week.
 leave|P|The bus ___ (leave) ten minutes ago.
 lend|P|He ___ (lend) me his pen yesterday.
 lie|P|The cat ___ (lie) on the sofa all day yesterday.
-lose|X|I have ___ (lose) my gloves.
+lose|P|I ___ (lose) my gloves yesterday.
 make|P|Mum ___ (make) a cake yesterday.
 meet|P|I ___ (meet) my teacher yesterday.
 pay|P|He ___ (pay) for the tickets yesterday.
-put|P|She ___ (put) the book on the table.
-read|X|I have ___ (read) this book twice.
+put|P|She ___ (put) the book on the table a minute ago.
+read|P|I ___ (read) this book last week.
 ride|P|We ___ (ride) our bikes yesterday.
 run|P|He ___ (run) to the bus stop this morning.
 say|P|She ___ (say) hello and smiled.
-see|X|I have never ___ (see) this film.
+see|P|I ___ (see) a good film last night.
 send|P|I ___ (send) her a message yesterday.
-set|P|He ___ (set) the alarm for seven o’clock.
+set|P|He ___ (set) the alarm for seven o’clock last night.
 sing|P|They ___ (sing) a Christmas song yesterday.
 sit|P|She ___ (sit) next to me yesterday.
 sleep|P|I ___ (sleep) for ten hours last night.
-speak|X|Have you ever ___ (speak) to a famous person?
-spend|P|We ___ (spend) the weekend at the lake.
+speak|P|She ___ (speak) to a famous person yesterday.
+spend|P|We ___ (spend) last weekend at the lake.
 spell|P|He ___ (spell) the word correctly yesterday.
-stand|P|She ___ (stand) at the bus stop for an hour.
+stand|P|She ___ (stand) at the bus stop for an hour yesterday.
 swim|P|We ___ (swim) in the sea last summer.
-take|P|He ___ (take) a photo of the snowman.
+take|P|He ___ (take) a photo of the snowman yesterday.
 tell|P|My teacher ___ (tell) us a story yesterday.
 think|P|I ___ (think) about you yesterday.
 throw|P|The kids ___ (throw) snowballs yesterday.
 understand|P|I ___ (understand) the lesson yesterday.
-wake|P|I ___ (wake) up at seven today.
+wake|P|I ___ (wake) up at seven this morning.
 wear|P|She ___ (wear) a red scarf yesterday.
 win|P|Our team ___ (win) the game last Friday.
-write|X|He has ___ (write) three letters.`.split("\n").forEach(l=>{const a=l.split("|");SEN[a[0]]={p:a[2],x:a[1]=="X",o:a[3]}});
+write|P|He ___ (write) a letter yesterday.`.split("\n").forEach(l=>{const a=l.split("|");SEN[a[0]]={p:a[2],x:a[1]=="X",o:a[3]}});
 
 const reg=v=>({be:"beed",lie:0,hang:0})[v]===undefined?(/[^aeiou]y$/.test(v)?v.slice(0,-1)+"ied":v.endsWith("e")?v+"d":v+"ed"):({be:"beed"})[v]||null;
 function say(t){const sy=window.speechSynthesis;if(!sy){alert("Sorry, your browser has no speech.");return}sy.cancel();const vs=sy.getVoices(),v=vs.find(x=>/en[-_]GB/i.test(x.lang))||vs.find(x=>/^en/i.test(x.lang));t.split(" / ").forEach(p=>{const u=new SpeechSynthesisUtterance(p);u.lang="en-GB";if(v)u.voice=v;u.rate=.8;sy.speak(u)})}
 function sp(i,s,t){const v=V[i];t=t||v.f[s];if(v.i=="read")t=s?"red":"reed";say(t)}
 function dis(v,s,n){const ok=v.vs[s],c=v.f[s];const own=uniq([reg(v.i),...[0,1,2].filter(t=>t!=s).map(t=>v.f[t])]).filter(x=>x&&!ok.includes(x)&&x!=c);const r=sh(own).slice(0,2);for(const w of sh(V)){if(r.length>=n)break;const x=w.f[s];if(w!==v&&!ok.includes(x)&&x!=c&&!r.includes(x))r.push(x)}return r}
-function mtQ(kind){const p=pickV(5).map(v=>({v,a:kind==2?v.ua:v.f[kind+1]}));return{t:"m",kind,lab:["Past Simple","Past Participle","Ukrainian"][kind],p,chips:sh(p.map(x=>x.a))}}
+function mtQ(kind){const p=pickV(5).map(v=>({v,a:kind==2?v.ua:v.f[kind+1]}));return{t:"m",kind,lab:["форми Past Simple","форми Past Participle","українського перекладу"][kind],p,chips:sh(p.map(x=>x.v.i))}}
 function chQ(v){const s=pick([0,1,2]),o=sh([v.f[s],...dis(v,s,3)]);return{t:"o",text:[0,1,2].map(t=>t==s?"?":v.f[t]).join(" – "),ua:v.ua,opts:o,ai:o.indexOf(v.f[s]),exp:`Correct: ${v.f.join(" – ")}`}}
 function liQ(v){let s=pick([0,1,2]);if(v.i=="read")s=0;const ok=v.vs[s],t=pick(ok);const own=uniq([0,1,2].filter(x=>x!=s).flatMap(x=>v.vs[x])).filter(x=>x!=t&&!ok.includes(x)&&x!="read");const r=sh(own).slice(0,2);for(const w of sh(V)){if(r.length>=3)break;const x=pick(w.vs[pick([0,1,2])]);if(x!="read"&&x!=t&&!ok.includes(x)&&!r.includes(x))r.push(x)}const o=sh([t,...r]);return{t:"o",kind:"li",say:`${V.indexOf(v)},${s},'${t}'`,text:"🎧 Listen and choose",mq:`Heard “${t}”`,opts:o,ai:o.indexOf(t),exp:`“${t}” = ${T[s]} of “${v.i}”: ${v.f.join(" – ")}`}}
 function seQ(v){const e=SEN[v.i],a=e.p.split("___");return{t:"in",pre:a[0],post:a[1],ua:v.ua,ans:e.o?[e.o]:v.vs[e.x?2:1]}}
-function mtInit(r,q){let sel=null,drag=null,left=5,good=0;const bad=[],ch=$("#chips"),rows=$("#rows");
+function mtInit(r,q){let sel=null,left=5,good=0;const bad=[],ch=$("#chips"),rows=$("#rows");
 const find=t=>[...ch.children].find(c=>c.dataset.c==t&&!c.hidden);
-const put=(c,dz)=>{if(!c||!dz||dz.dataset.d)return;const p=q.p[+dz.dataset.i];dz.dataset.d=1;left--;dz.textContent=p.a;if(c.dataset.c==p.a){good++;cred(p.v,"m",1);dz.classList.add("ok");c.hidden=true}else{cred(p.v,"m",0);dz.classList.add("bad");const x=find(p.a);if(x)x.hidden=true;bad.push({q:`${p.v.i} → ${q.lab}`,y:c.dataset.c,a:p.a})}
+const put=(c,dz)=>{if(!c||!dz||dz.dataset.d)return;const p=q.p[+dz.dataset.i];dz.dataset.d=1;left--;dz.textContent=p.v.i;if(c.dataset.c==p.v.i){good++;cred(p.v,"m",1);dz.classList.add("ok");c.hidden=true}else{cred(p.v,"m",0);dz.classList.add("bad");const x=find(p.v.i);if(x)x.hidden=true;bad.push({q:`${p.a} (${q.lab})`,y:c.dataset.c,a:p.v.i})}
 [...ch.children].forEach(x=>x.classList.remove("sel"));sel=null;
-if(!left){q.done=1;q.good=good;r.c+=good;r.s+=good*10;r.e.push(...bad);$("#mfb").innerHTML=`<div class="fb ${good==5?"ok":"bad"}">${good}/5 correct${bad.length?" — wrong ones now show the right answer.":" 🎉"}</div><button class="btn" onclick="nxt(${r.k})">${r.i==r.qs.length-1?"Finish ✓":"Next →"}</button>`;updP()}};
-ch.onclick=e=>{const c=e.target.closest(".chip");if(!c||c.hidden)return;const was=sel===c;[...ch.children].forEach(x=>x.classList.remove("sel"));sel=was?null:c;if(!was)c.classList.add("sel")};
-rows.onclick=e=>{const m=e.target.closest(".mrow");if(m&&sel)put(sel,m.querySelector(".dz"))};
-ch.ondragstart=e=>{drag=e.target.closest(".chip");e.dataTransfer.setData("text","x")};
-rows.ondragover=e=>e.preventDefault();rows.ondrop=e=>{e.preventDefault();const m=e.target.closest(".mrow");if(m&&drag)put(drag,m.querySelector(".dz"));drag=null}}
-
+if(!left){q.done=1;q.good=good;r.c+=good;r.s+=good*10;r.e.push(...bad);$("#mfb").innerHTML=`<div class="fb ${good==5?"ok":"bad"}">${good}/5 правильно${bad.length?" — біля помилок показано правильну відповідь.":" 🎉"}</div><button class="btn" onclick="nxt()">${r.i==r.qs.length-1?"Finish ✓":"Next →"}</button>`;updP()}};
+const hov=m=>rows.querySelectorAll(".mrow").forEach(x=>x.classList.toggle("hov",x===m));
+ch.onpointerdown=e=>{const c=e.target.closest(".chip");if(!c||c.hidden)return;e.preventDefault();const sx=e.clientX,sy=e.clientY;let g=null;
+const mv=ev=>{if(!g&&Math.hypot(ev.clientX-sx,ev.clientY-sy)>6){g=c.cloneNode(true);g.className="chip ghost";document.body.appendChild(g);c.style.opacity=.3}if(g){g.style.left=ev.clientX-g.offsetWidth/2+"px";g.style.top=ev.clientY-g.offsetHeight/2+"px";const el=document.elementFromPoint(ev.clientX,ev.clientY);hov(el&&el.closest(".mrow"))}};
+const up=ev=>{window.removeEventListener("pointermove",mv);window.removeEventListener("pointerup",up);window.removeEventListener("pointercancel",up);c.style.opacity="";hov(null);if(g){g.remove();const el=document.elementFromPoint(ev.clientX,ev.clientY),m=el&&el.closest(".mrow");if(m)put(c,m.querySelector(".dz"))}else{const was=sel===c;[...ch.children].forEach(x=>x.classList.remove("sel"));sel=was?null:c;if(!was)c.classList.add("sel")}};
+window.addEventListener("pointermove",mv);window.addEventListener("pointerup",up);window.addEventListener("pointercancel",up)};
+rows.onclick=e=>{const m=e.target.closest(".mrow");if(m&&sel)put(sel,m.querySelector(".dz"))}}
 const $=s=>document.querySelector(s),sh=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a},pick=a=>a[Math.random()*a.length|0],uniq=a=>[...new Set(a)];
 const T=["Infinitive","Past Simple","Past Participle"],GN=["Starter","Explorer","Achiever","Champion","Legend"];
 const HARD=new Set("be become break choose draw dream drink drive fall feed fly forget grow hang know learn lend lie pay ride sing speak spend spell stand swim throw understand wake wear write".split(" "));
 const INS={
-match:["Зліва — дієслова, внизу — картки з формами або перекладом.","Перетягни картку до потрібного дієслова. На телефоні: торкнись картки, потім дієслова.","Буде три дошки: Past Simple, Past Participle та переклад.","Правильно — зелений колір. Помилка — червоний, і ти побачиш правильну відповідь."],
+match:["Зліва — форми дієслів (або переклад), знизу — дієслова.","Затисни дієслово пальцем чи мишкою й перетягни до потрібного слова. Також можна просто торкнутись дієслова, а потім слова.","Буде три дошки: Past Simple, Past Participle та переклад.","Правильно — зелений колір. Помилка — червоний, і ти побачиш правильну відповідь."],
 memory:["Натискай на кубики, щоб їх перевернути. Одночасно відкриваються два.","Шукай пару: дієслово + його форма (Past або Part.) або український переклад (UA).","Якщо пара збіглася — кубики залишаються відкритими. Якщо ні — перевернуться назад, тож запам’ятовуй їх!","Знайди всі 6 пар."],
 listen:["Натисни 🔊 Play і послухай слово (британська вимова).","Обери правильне написання з варіантів.","Слухати можна скільки завгодно разів — натискай Play / replay.","Після відповіді ти побачиш пояснення."],
 choose:["У рядку з трьох форм одну замінено знаком «?».","Під рядком — український переклад, він допоможе.","Обери правильну форму з 4 варіантів."],
 letter:["Прочитай завдання: яку форму якого дієслова треба скласти.","Натискай літери по порядку, щоб скласти слово.","⌫ стирає останню літеру.","Коли слово готове, натисни Check ✔."],
-sent:["Впиши дієслово в потрібній формі в порожнє поле (в дужках — початкова форма).","Натисни Enter або Check ✔.","Британські й американські варіанти приймаються (dreamed / dreamt, learned / learnt).","Українське слово під реченням — підказка."],
+sent:["Впиши дієслово в потрібній формі в порожнє поле (в дужках — початкова форма).","Натисни Enter або Check ✔.","Британські й американські варіанти приймаються (dreamed / dreamt, learned / learnt).","У цій грі — лише Past Simple (минулий простий).","Українське слово під реченням — підказка."],
 rush:["У тебе 60 секунд.","Швидко обирай правильну форму — наступне питання з’являється саме.","Чим більше правильних відповідей, тим більше балів. Помилки кубиків не додають!"],
 build:["Прочитай українське слово.","Склади три форми: Infinitive, Past Simple, Past Participle. Натискай картки — вони займають вільні місця по черзі.","Щоб повернути картку, натисни на заповнене місце.","Увага: серед карток є зайві! Коли всі три місця заповнені, натисни Check ✔."]};
 const insH=g=>`<ol class="ins">${INS[g].map(x=>`<li>${x}</li>`).join("")}</ol>`;
@@ -243,7 +244,7 @@ else if(q.t=="lt"){const w=q.u.map(i=>q.L[i]).join("");h+=`<div class="q"><div c
 else if(q.t=="bf")h+=`<div class="q"><div class="qt big">${q.v.ua}</div><p class="mut" style="text-align:center">Put the three forms in the right places. Tap a place to take a card back.</p><div class="slots">${[0,1,2].map(i=>{const b=q.sl[i]>=0?q.bank[q.sl[i]]:null;return`<button class="slot ${a?q.r[i]?"ok":"bad":""}" onclick="bfRm(${i})"><small>${T[i]}</small><br>${b?b.t:"…"}</button>`}).join("")}</div><div class="chips">${q.bank.map((b,j)=>`<button class="chip" ${q.sl.includes(j)||a?"hidden":""} onclick="bfAdd(${j})">${b.t}</button>`).join("")}</div>${a?fb(q.r.every(x=>x),`Correct: <b>${q.v.f.join(" – ")}</b>`):q.sl.every(x=>x>=0)?`<button class="btn" onclick="bfChk()">Check ✔</button>`:""}</div>`;
 else if(q.t=="mem")h+=`<p class="mut">Find the pairs: a verb and its form (or translation).</p><div class="mem">${q.cards.map((c,i)=>{const o=q.o.includes(i)||q.d.includes(i);return`<button class="mc ${o?"o":""} ${q.d.includes(i)?"d":""}" onclick="mflip(${i})">${o?`${c.t}<small>${c.tag}</small>`:"🧱"}</button>`}).join("")}</div>`;
 else if(q.done)h+=`<div class="q"><div class="fb ok">✅ Board complete! ${q.good}/5 correct.</div><button class="btn" onclick="nxt()">${R.i==n-1?"Finish ✓":"Next →"}</button></div>`;
-else h+=`<div class="q"><div class="qt">Infinitive → ${q.lab}</div><p class="mut">Drag each card onto its verb (or tap a card, then tap the verb).</p><div class="mrows" id="rows">${q.p.map((p,i)=>`<div class="mrow"><b>${p.v.i}</b><div class="dz" data-i="${i}"></div></div>`).join("")}</div><div class="chips" id="chips">${q.chips.map(c=>`<span class="chip" draggable="true" data-c="${c}">${c}</span>`).join("")}</div><div id="mfb"></div></div>`;
+else h+=`<div class="q"><div class="qt">Перетягни дієслово до ${q.lab}</div><p class="mut">Затисни дієслово внизу й перетягни до потрібного слова (або торкнись дієслова, потім слова).</p><div class="mrows" id="rows">${q.p.map((p,i)=>`<div class="mrow"><b>${p.a}</b><div class="dz" data-i="${i}"></div></div>`).join("")}</div><div class="chips" id="chips">${q.chips.map(c=>`<span class="chip" data-c="${c}">${c}</span>`).join("")}</div><div id="mfb"></div></div>`;
 return h}
 function post(){if(view=="meet")meetF();if(view=="menu"&&!$("#bub").textContent)bl("hi");if(view!="g")return;const q=R.qs[R.i];if(q.t=="m"&&!q.done)mtInit(R,q);if(q.kind=="li"&&!q.pl){q.pl=1;sp(...eval("["+q.say+"]"))}if(q.t=="in"){const t=$("#ti");if(q.pk!=null)t.value=q.pk;else t.focus()}if(R.g=="rush"&&!R.t0){R.t0=Date.now();tim=setInterval(tick,250)}}
 const q0=()=>R.qs[R.i];
